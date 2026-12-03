@@ -1,0 +1,465 @@
+{
+ "_note": "Sample listings with fictional companies, for development. Set JOB_PROVIDER to a real provider to use live data.",
+ "jobs": [
+  {
+   "id": "job-001",
+   "title": "Python Full Stack Developer",
+   "company": "Lumenstack",
+   "location": "Bengaluru, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹18–28 LPA",
+   "required_skills": [
+    "Python",
+    "FastAPI",
+    "React",
+    "TypeScript",
+    "PostgreSQL",
+    "Docker",
+    "AWS"
+   ],
+   "nice_to_have": [
+    "Kubernetes",
+    "Redis",
+    "CI/CD",
+    "GraphQL"
+   ],
+   "description": "Python Full Stack Developer at Lumenstack (Bengaluru, India).\n\nBuild customer-facing dashboards and the APIs behind them. You'll own features end to end: FastAPI services, PostgreSQL schemas and React/TypeScript frontends, shipped in Docker to AWS.\n\nRequired: Python, FastAPI, React, TypeScript, PostgreSQL, Docker, AWS.\nNice to have: Kubernetes, Redis, CI/CD, GraphQL.\nSeniority: mid. Salary: ₹18–28 LPA.",
+   "posted_days_ago": 4
+  },
+  {
+   "id": "job-002",
+   "title": "Backend Engineer (Python)",
+   "company": "Orbitpay",
+   "location": "Remote (India)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "₹20–30 LPA",
+   "required_skills": [
+    "Python",
+    "Django",
+    "PostgreSQL",
+    "REST APIs",
+    "Celery",
+    "Docker"
+   ],
+   "nice_to_have": [
+    "Kafka",
+    "AWS",
+    "Payments domain"
+   ],
+   "description": "Backend Engineer (Python) at Orbitpay (Remote (India)).\n\nDesign and scale payment APIs handling millions of transactions a day. Django + PostgreSQL core, Celery workers, Dockerised services.\n\nRequired: Python, Django, PostgreSQL, REST APIs, Celery, Docker.\nNice to have: Kafka, AWS, Payments domain.\nSeniority: mid. Salary: ₹20–30 LPA.",
+   "posted_days_ago": 7
+  },
+  {
+   "id": "job-003",
+   "title": "Senior Frontend Engineer",
+   "company": "Pixelgrove",
+   "location": "Pune, India",
+   "remote": false,
+   "seniority": "senior",
+   "salary": "₹30–42 LPA",
+   "required_skills": [
+    "React",
+    "TypeScript",
+    "Redux",
+    "Jest",
+    "CSS"
+   ],
+   "nice_to_have": [
+    "Next.js",
+    "GraphQL",
+    "Storybook"
+   ],
+   "description": "Senior Frontend Engineer at Pixelgrove (Pune, India).\n\nLead the frontend of a design-collaboration product. Own component architecture, performance and testing.\n\nRequired: React, TypeScript, Redux, Jest, CSS.\nNice to have: Next.js, GraphQL, Storybook.\nSeniority: senior. Salary: ₹30–42 LPA.",
+   "posted_days_ago": 10
+  },
+  {
+   "id": "job-004",
+   "title": "AI/ML Engineer — LLM Applications",
+   "company": "Cortexa Labs",
+   "location": "Remote (Global)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "$95k–$130k",
+   "required_skills": [
+    "Python",
+    "LangChain",
+    "LLMs",
+    "RAG",
+    "Vector databases",
+    "FastAPI"
+   ],
+   "nice_to_have": [
+    "LangGraph",
+    "Evaluation",
+    "AWS",
+    "Docker"
+   ],
+   "description": "AI/ML Engineer — LLM Applications at Cortexa Labs (Remote (Global)).\n\nBuild agentic LLM features: retrieval pipelines, tool-calling agents and evaluation harnesses, exposed through FastAPI services.\n\nRequired: Python, LangChain, LLMs, RAG, Vector databases, FastAPI.\nNice to have: LangGraph, Evaluation, AWS, Docker.\nSeniority: mid. Salary: $95k–$130k.",
+   "posted_days_ago": 13
+  },
+  {
+   "id": "job-005",
+   "title": "Junior Python Developer",
+   "company": "Brightleaf Software",
+   "location": "Noida, India",
+   "remote": false,
+   "seniority": "junior",
+   "salary": "₹6–9 LPA",
+   "required_skills": [
+    "Python",
+    "SQL",
+    "Git",
+    "REST APIs"
+   ],
+   "nice_to_have": [
+    "Flask",
+    "Docker",
+    "Linux"
+   ],
+   "description": "Junior Python Developer at Brightleaf Software (Noida, India).\n\nJoin a small team building internal tools. Write Python services, SQL queries and tests, with mentoring from senior engineers.\n\nRequired: Python, SQL, Git, REST APIs.\nNice to have: Flask, Docker, Linux.\nSeniority: junior. Salary: ₹6–9 LPA.",
+   "posted_days_ago": 16
+  },
+  {
+   "id": "job-006",
+   "title": "DevOps Engineer",
+   "company": "Stratacloud",
+   "location": "Hyderabad, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹22–32 LPA",
+   "required_skills": [
+    "AWS",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "CI/CD",
+    "Linux"
+   ],
+   "nice_to_have": [
+    "Python",
+    "Prometheus",
+    "Grafana"
+   ],
+   "description": "DevOps Engineer at Stratacloud (Hyderabad, India).\n\nRun and automate cloud infrastructure: Kubernetes clusters, Terraform modules and CI/CD pipelines for 40+ services.\n\nRequired: AWS, Docker, Kubernetes, Terraform, CI/CD, Linux.\nNice to have: Python, Prometheus, Grafana.\nSeniority: mid. Salary: ₹22–32 LPA.",
+   "posted_days_ago": 19
+  },
+  {
+   "id": "job-007",
+   "title": "Data Engineer",
+   "company": "Quantive Retail",
+   "location": "Bengaluru, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹20–29 LPA",
+   "required_skills": [
+    "Python",
+    "SQL",
+    "Spark",
+    "Airflow",
+    "AWS"
+   ],
+   "nice_to_have": [
+    "dbt",
+    "Kafka",
+    "Snowflake"
+   ],
+   "description": "Data Engineer at Quantive Retail (Bengaluru, India).\n\nBuild batch and streaming pipelines feeding analytics and ML. Airflow orchestration, Spark jobs and a cloud warehouse.\n\nRequired: Python, SQL, Spark, Airflow, AWS.\nNice to have: dbt, Kafka, Snowflake.\nSeniority: mid. Salary: ₹20–29 LPA.",
+   "posted_days_ago": 22
+  },
+  {
+   "id": "job-008",
+   "title": "Full Stack Engineer (Node + React)",
+   "company": "Tasklane",
+   "location": "Remote (US)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "$110k–$140k",
+   "required_skills": [
+    "Node.js",
+    "TypeScript",
+    "React",
+    "PostgreSQL",
+    "AWS"
+   ],
+   "nice_to_have": [
+    "GraphQL",
+    "Redis",
+    "Docker"
+   ],
+   "description": "Full Stack Engineer (Node + React) at Tasklane (Remote (US)).\n\nShip features across a project-management SaaS: Node/TypeScript APIs, React UI and PostgreSQL.\n\nRequired: Node.js, TypeScript, React, PostgreSQL, AWS.\nNice to have: GraphQL, Redis, Docker.\nSeniority: mid. Salary: $110k–$140k.",
+   "posted_days_ago": 25
+  },
+  {
+   "id": "job-009",
+   "title": "Python Developer — FastAPI",
+   "company": "Healthbridge Digital",
+   "location": "Chennai, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹14–22 LPA",
+   "required_skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "pytest"
+   ],
+   "nice_to_have": [
+    "Redis",
+    "Celery",
+    "HL7/FHIR"
+   ],
+   "description": "Python Developer — FastAPI at Healthbridge Digital (Chennai, India).\n\nBuild APIs for a healthcare platform. Strong focus on testing, data privacy and reliable deployments.\n\nRequired: Python, FastAPI, PostgreSQL, Docker, pytest.\nNice to have: Redis, Celery, HL7/FHIR.\nSeniority: mid. Salary: ₹14–22 LPA.",
+   "posted_days_ago": 1
+  },
+  {
+   "id": "job-010",
+   "title": "Senior Backend Engineer (Go)",
+   "company": "Relaynet",
+   "location": "Bengaluru, India",
+   "remote": false,
+   "seniority": "senior",
+   "salary": "₹38–52 LPA",
+   "required_skills": [
+    "Go",
+    "gRPC",
+    "PostgreSQL",
+    "Kubernetes",
+    "Distributed systems"
+   ],
+   "nice_to_have": [
+    "Kafka",
+    "Redis",
+    "AWS"
+   ],
+   "description": "Senior Backend Engineer (Go) at Relaynet (Bengaluru, India).\n\nDesign low-latency messaging services in Go running on Kubernetes.\n\nRequired: Go, gRPC, PostgreSQL, Kubernetes, Distributed systems.\nNice to have: Kafka, Redis, AWS.\nSeniority: senior. Salary: ₹38–52 LPA.",
+   "posted_days_ago": 4
+  },
+  {
+   "id": "job-011",
+   "title": "Machine Learning Engineer",
+   "company": "Visiontrail",
+   "location": "Remote (India)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "₹24–34 LPA",
+   "required_skills": [
+    "Python",
+    "PyTorch",
+    "Computer vision",
+    "MLOps",
+    "Docker"
+   ],
+   "nice_to_have": [
+    "Kubernetes",
+    "ONNX",
+    "AWS"
+   ],
+   "description": "Machine Learning Engineer at Visiontrail (Remote (India)).\n\nTrain and deploy computer-vision models; own the path from experiment to production inference.\n\nRequired: Python, PyTorch, Computer vision, MLOps, Docker.\nNice to have: Kubernetes, ONNX, AWS.\nSeniority: mid. Salary: ₹24–34 LPA.",
+   "posted_days_ago": 7
+  },
+  {
+   "id": "job-012",
+   "title": "React Native Developer",
+   "company": "Fitloop",
+   "location": "Mumbai, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹15–24 LPA",
+   "required_skills": [
+    "React Native",
+    "TypeScript",
+    "JavaScript",
+    "REST APIs"
+   ],
+   "nice_to_have": [
+    "Redux",
+    "Firebase",
+    "Jest"
+   ],
+   "description": "React Native Developer at Fitloop (Mumbai, India).\n\nBuild the iOS and Android apps for a fitness platform with React Native.\n\nRequired: React Native, TypeScript, JavaScript, REST APIs.\nNice to have: Redux, Firebase, Jest.\nSeniority: mid. Salary: ₹15–24 LPA.",
+   "posted_days_ago": 10
+  },
+  {
+   "id": "job-013",
+   "title": "Platform Engineer (Python)",
+   "company": "Ledgerline",
+   "location": "Remote (Global)",
+   "remote": true,
+   "seniority": "senior",
+   "salary": "$140k–$175k",
+   "required_skills": [
+    "Python",
+    "AWS",
+    "Kubernetes",
+    "Terraform",
+    "PostgreSQL"
+   ],
+   "nice_to_have": [
+    "Go",
+    "Observability",
+    "SRE"
+   ],
+   "description": "Platform Engineer (Python) at Ledgerline (Remote (Global)).\n\nBuild the internal platform other teams deploy on: golden paths, CI/CD, observability.\n\nRequired: Python, AWS, Kubernetes, Terraform, PostgreSQL.\nNice to have: Go, Observability, SRE.\nSeniority: senior. Salary: $140k–$175k.",
+   "posted_days_ago": 13
+  },
+  {
+   "id": "job-014",
+   "title": "Software Engineer — Search",
+   "company": "Findwise Commerce",
+   "location": "Bengaluru, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹25–35 LPA",
+   "required_skills": [
+    "Python",
+    "Elasticsearch",
+    "Java",
+    "REST APIs"
+   ],
+   "nice_to_have": [
+    "Vector databases",
+    "Kafka",
+    "ML ranking"
+   ],
+   "description": "Software Engineer — Search at Findwise Commerce (Bengaluru, India).\n\nImprove product search relevance and latency for an e-commerce catalogue of 20M items.\n\nRequired: Python, Elasticsearch, Java, REST APIs.\nNice to have: Vector databases, Kafka, ML ranking.\nSeniority: mid. Salary: ₹25–35 LPA.",
+   "posted_days_ago": 16
+  },
+  {
+   "id": "job-015",
+   "title": "Associate Software Engineer",
+   "company": "Cobalt Systems",
+   "location": "Gurugram, India",
+   "remote": false,
+   "seniority": "junior",
+   "salary": "₹7–11 LPA",
+   "required_skills": [
+    "JavaScript",
+    "React",
+    "Node.js",
+    "Git"
+   ],
+   "nice_to_have": [
+    "TypeScript",
+    "MongoDB"
+   ],
+   "description": "Associate Software Engineer at Cobalt Systems (Gurugram, India).\n\nGraduate role on a product team building web features with React and Node.\n\nRequired: JavaScript, React, Node.js, Git.\nNice to have: TypeScript, MongoDB.\nSeniority: junior. Salary: ₹7–11 LPA.",
+   "posted_days_ago": 19
+  },
+  {
+   "id": "job-016",
+   "title": "Backend Developer (Django)",
+   "company": "Edunest",
+   "location": "Remote (India)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "₹12–20 LPA",
+   "required_skills": [
+    "Python",
+    "Django",
+    "PostgreSQL",
+    "REST APIs",
+    "Docker"
+   ],
+   "nice_to_have": [
+    "React",
+    "AWS",
+    "Celery"
+   ],
+   "description": "Backend Developer (Django) at Edunest (Remote (India)).\n\nBuild and maintain APIs for an online learning platform used by 2M students.\n\nRequired: Python, Django, PostgreSQL, REST APIs, Docker.\nNice to have: React, AWS, Celery.\nSeniority: mid. Salary: ₹12–20 LPA.",
+   "posted_days_ago": 22
+  },
+  {
+   "id": "job-017",
+   "title": "Staff Engineer — AI Platform",
+   "company": "Nimbus AI",
+   "location": "San Francisco, US",
+   "remote": false,
+   "seniority": "lead",
+   "salary": "$210k–$260k",
+   "required_skills": [
+    "Python",
+    "LLMs",
+    "Distributed systems",
+    "Kubernetes",
+    "System design"
+   ],
+   "nice_to_have": [
+    "LangGraph",
+    "Ray",
+    "GPU inference"
+   ],
+   "description": "Staff Engineer — AI Platform at Nimbus AI (San Francisco, US).\n\nSet technical direction for the platform that serves LLM agents to enterprise customers.\n\nRequired: Python, LLMs, Distributed systems, Kubernetes, System design.\nNice to have: LangGraph, Ray, GPU inference.\nSeniority: lead. Salary: $210k–$260k.",
+   "posted_days_ago": 25
+  },
+  {
+   "id": "job-018",
+   "title": "QA Automation Engineer",
+   "company": "Testcraft",
+   "location": "Pune, India",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "₹12–18 LPA",
+   "required_skills": [
+    "Python",
+    "Selenium",
+    "pytest",
+    "CI/CD"
+   ],
+   "nice_to_have": [
+    "Playwright",
+    "API testing",
+    "Docker"
+   ],
+   "description": "QA Automation Engineer at Testcraft (Pune, India).\n\nBuild automated UI and API test suites and wire them into CI.\n\nRequired: Python, Selenium, pytest, CI/CD.\nNice to have: Playwright, API testing, Docker.\nSeniority: mid. Salary: ₹12–18 LPA.",
+   "posted_days_ago": 1
+  },
+  {
+   "id": "job-019",
+   "title": "Full Stack Developer (Python + Vue)",
+   "company": "Greenmile Logistics",
+   "location": "Remote (India)",
+   "remote": true,
+   "seniority": "mid",
+   "salary": "₹16–24 LPA",
+   "required_skills": [
+    "Python",
+    "FastAPI",
+    "Vue.js",
+    "PostgreSQL",
+    "Docker"
+   ],
+   "nice_to_have": [
+    "AWS",
+    "Redis",
+    "Maps APIs"
+   ],
+   "description": "Full Stack Developer (Python + Vue) at Greenmile Logistics (Remote (India)).\n\nBuild route-planning tools for a logistics company: FastAPI services and a Vue.js dashboard.\n\nRequired: Python, FastAPI, Vue.js, PostgreSQL, Docker.\nNice to have: AWS, Redis, Maps APIs.\nSeniority: mid. Salary: ₹16–24 LPA.",
+   "posted_days_ago": 4
+  },
+  {
+   "id": "job-020",
+   "title": "Cloud Solutions Engineer",
+   "company": "Skyforge",
+   "location": "Toronto, Canada",
+   "remote": false,
+   "seniority": "mid",
+   "salary": "CA$105k–130k",
+   "required_skills": [
+    "AWS",
+    "Python",
+    "Terraform",
+    "Networking"
+   ],
+   "nice_to_have": [
+    "Kubernetes",
+    "Security",
+    "Customer-facing"
+   ],
+   "description": "Cloud Solutions Engineer at Skyforge (Toronto, Canada).\n\nHelp customers design and migrate workloads to AWS; write Terraform and Python automation.\n\nRequired: AWS, Python, Terraform, Networking.\nNice to have: Kubernetes, Security, Customer-facing.\nSeniority: mid. Salary: CA$105k–130k.",
+   "posted_days_ago": 7
+  }
+ ]
+}
