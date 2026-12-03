@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+langchain>=1.5
+langgraph>=1.2
+langchain-anthropic
+pydantic-settings
+python-dotenv
