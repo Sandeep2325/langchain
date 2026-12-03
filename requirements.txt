@@ -1,7 +1,27 @@
+# Web API
 fastapi
 uvicorn[standard]
+python-multipart
+
+# Agent + workflows
 langchain>=1.5
 langgraph>=1.2
+langgraph-checkpoint-sqlite
 langchain-anthropic
+
+# Stage 2: resume RAG (local embeddings, no API key)
+pymupdf
+langchain-text-splitters
+langchain-chroma
+chromadb
+fastembed
+
+# Stage 3: storage
+sqlalchemy
+
+# Settings
 pydantic-settings
 python-dotenv
+
+# Tests
+pytest
