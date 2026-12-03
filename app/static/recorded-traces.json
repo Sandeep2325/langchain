@@ -1,0 +1,259 @@
+{
+ "hi": {
+  "message": "hi",
+  "reply": "Hi! I'm here to help you land your next role. Here's what I can do:\n\n- **Analyze your resume** to pull out your skills, experience, and standout projects.\n- **Break down a job posting** to show what the role requires and what's only nice to have.\n- **Score your fit** for a specific job and show which skills you match and which you're missing.\n\nTo get started, paste your resume text, a job description, or both. If you share both, I'll compare them and tell you where to focus.",
+  "thread_id": "46e6e45a-17ed-401e-bb81-25f7be68666b",
+  "tool_calls": [],
+  "history_count": 0,
+  "duration_ms": 3906,
+  "trace": [
+   {
+    "kind": "ai",
+    "content": "Hi! I'm here to help you land your next role. Here's what I can do:\n\n- **Analyze your resume** to pull out your skills, experience, and standout projects.\n- **Break down a job posting** to show what the role requires and what's only nice to have.\n- **Score your fit** for a specific job and show which skills you match and which you're missing.\n\nTo get started, paste your resume text, a job description, or both. If you share both, I'll compare them and tell you where to focus.",
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 1070,
+     "output_tokens": 148,
+     "total_tokens": 1218,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "name": null,
+    "tool_call_id": null,
+    "status": null
+   }
+  ]
+ },
+ "match": {
+  "message": "Here's my resume:\nPriya Sharma — Software Engineer\nExperience: Backend Developer, Acme Corp (Jan 2022 – present). Built REST APIs in Python with FastAPI and Django; PostgreSQL schema design; unit tests with pytest.\nIntern, Beta Labs (Jun 2021 – Dec 2021): React dashboards in JavaScript.\nProjects: Expense tracker (FastAPI + React), CLI log parser in Python.\nSkills: Python, FastAPI, Django, PostgreSQL, React, JavaScript, Git, pytest\n\nAnd here's the job:\nPython Full Stack Developer (Mid-level)\nRequired: Python, FastAPI, React, TypeScript, PostgreSQL, Docker, AWS.\nNice to have: Kubernetes, Redis, CI/CD, GraphQL.\n\nHow well do I match this job?",
+  "reply": "# Match score: 46/100\n\nThe score comes almost entirely from required skills. You cover 4 of 7 required skills, which is about 46 of the 80 points. You cover none of the nice-to-haves, so you get 0 of the 20 points there.\n\n## What matches\n- **Python and FastAPI:** You use these in your day job at Acme Corp, not only in side projects.\n- **PostgreSQL:** You've done schema design, which is stronger than just writing queries.\n- **React:** You've used it at Beta Labs and in your expense tracker, so you have full-stack evidence.\n\n## Missing required skills\n1. **TypeScript:** This is your easiest gap to close. You already know JavaScript and React, so you could convert your expense tracker's frontend to TypeScript.\n2. **Docker:** This is probably the most important gap. Containerize that same FastAPI + React + Postgres app with a `Dockerfile` and `docker-compose.yml`.\n3. **AWS:** Deploy the containerized app. A reasonable path is EC2 or ECS for the API, RDS for Postgres, and S3 for the frontend. Learn IAM basics along the way.\n\n## Missing nice-to-haves\nKubernetes, Redis, CI/CD, and GraphQL.\n- **CI/CD:** Do this first. Add a GitHub Actions pipeline that runs your pytest suite and builds the Docker image. It's quick, and your Git and pytest experience already covers most of it.\n- **Redis:** Add caching or rate limiting to your FastAPI app.\n- **Kubernetes and GraphQL:** Skip these for now. They're lower priority than the required gaps.\n\n## What to do\n- **Apply now.** The role is mid-level, and your core stack (Python, FastAPI, Postgres, React) matches. The missing items are tooling that you can learn quickly. A score of 46 undersells how close you are.\n- **Build one project to close the gaps.** Dockerize the expense tracker, move the frontend to TypeScript, deploy it on AWS, and add a GitHub Actions pipeline. That one project covers TypeScript, Docker, AWS, and CI/CD, and it would raise your score to about 80+.\n- **Update your resume.** Add the deployed project with a live link. Also list Docker or AWS if you've used them at Acme but left them off. If you have, your real match is higher than 46.\n\nHave you used Docker, AWS, or TypeScript at Acme without listing them? If you have, tell me and I'll re-score you.",
+  "thread_id": "46e6e45a-17ed-401e-bb81-25f7be68666b",
+  "tool_calls": [
+   {
+    "name": "analyze_resume",
+    "args": {
+     "resume_text": "Priya Sharma — Software Engineer\nExperience: Backend Developer, Acme Corp (Jan 2022 – present). Built REST APIs in Python with FastAPI and Django; PostgreSQL schema design; unit tests with pytest.\nIntern, Beta Labs (Jun 2021 – Dec 2021): React dashboards in JavaScript.\nProjects: Expense tracker (FastAPI + React), CLI log parser in Python.\nSkills: Python, FastAPI, Django, PostgreSQL, React, JavaScript, Git, pytest"
+    }
+   },
+   {
+    "name": "analyze_job_description",
+    "args": {
+     "job_text": "Python Full Stack Developer (Mid-level)\nRequired: Python, FastAPI, React, TypeScript, PostgreSQL, Docker, AWS.\nNice to have: Kubernetes, Redis, CI/CD, GraphQL."
+    }
+   },
+   {
+    "name": "calculate_match_score",
+    "args": {
+     "candidate_skills": [
+      "Python",
+      "FastAPI",
+      "Django",
+      "PostgreSQL",
+      "React",
+      "JavaScript",
+      "Git",
+      "pytest"
+     ],
+     "required_skills": [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "Docker",
+      "AWS"
+     ],
+     "nice_to_have": [
+      "Kubernetes",
+      "Redis",
+      "CI/CD",
+      "GraphQL"
+     ]
+    }
+   }
+  ],
+  "history_count": 2,
+  "duration_ms": 16635,
+  "trace": [
+   {
+    "kind": "ai",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "toolu_0154AXgGvYM98MpKghA3QewF",
+      "name": "analyze_resume",
+      "args": {
+       "resume_text": "Priya Sharma — Software Engineer\nExperience: Backend Developer, Acme Corp (Jan 2022 – present). Built REST APIs in Python with FastAPI and Django; PostgreSQL schema design; unit tests with pytest.\nIntern, Beta Labs (Jun 2021 – Dec 2021): React dashboards in JavaScript.\nProjects: Expense tracker (FastAPI + React), CLI log parser in Python.\nSkills: Python, FastAPI, Django, PostgreSQL, React, JavaScript, Git, pytest"
+      }
+     },
+     {
+      "id": "toolu_01CiV6gE6Er9W53jbupCknhL",
+      "name": "analyze_job_description",
+      "args": {
+       "job_text": "Python Full Stack Developer (Mid-level)\nRequired: Python, FastAPI, React, TypeScript, PostgreSQL, Docker, AWS.\nNice to have: Kubernetes, Redis, CI/CD, GraphQL."
+      }
+     }
+    ],
+    "usage": {
+     "input_tokens": 1520,
+     "output_tokens": 376,
+     "total_tokens": 1896,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "name": null,
+    "tool_call_id": null,
+    "status": null
+   },
+   {
+    "kind": "tool",
+    "content": "{\"name\": \"Priya Sharma\", \"skills\": [\"Python\", \"FastAPI\", \"Django\", \"PostgreSQL\", \"React\", \"JavaScript\", \"Git\", \"pytest\"], \"years_experience\": null, \"roles\": [\"Backend Developer\", \"Intern\"], \"projects\": [\"Expense tracker built with FastAPI and React\", \"CLI log parser written in Python\"]}",
+    "tool_calls": [],
+    "usage": null,
+    "name": "analyze_resume",
+    "tool_call_id": "toolu_0154AXgGvYM98MpKghA3QewF",
+    "status": "success"
+   },
+   {
+    "kind": "tool",
+    "content": "{\"title\": \"Python Full Stack Developer\", \"required_skills\": [\"Python\", \"FastAPI\", \"React\", \"TypeScript\", \"PostgreSQL\", \"Docker\", \"AWS\"], \"nice_to_have\": [\"Kubernetes\", \"Redis\", \"CI/CD\", \"GraphQL\"], \"seniority\": \"mid\"}",
+    "tool_calls": [],
+    "usage": null,
+    "name": "analyze_job_description",
+    "tool_call_id": "toolu_01CiV6gE6Er9W53jbupCknhL",
+    "status": "success"
+   },
+   {
+    "kind": "ai",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "toolu_01AyxwRTRTB5F9sSiHwWtHVT",
+      "name": "calculate_match_score",
+      "args": {
+       "candidate_skills": [
+        "Python",
+        "FastAPI",
+        "Django",
+        "PostgreSQL",
+        "React",
+        "JavaScript",
+        "Git",
+        "pytest"
+       ],
+       "required_skills": [
+        "Python",
+        "FastAPI",
+        "React",
+        "TypeScript",
+        "PostgreSQL",
+        "Docker",
+        "AWS"
+       ],
+       "nice_to_have": [
+        "Kubernetes",
+        "Redis",
+        "CI/CD",
+        "GraphQL"
+       ]
+      }
+     }
+    ],
+    "usage": {
+     "input_tokens": 2195,
+     "output_tokens": 216,
+     "total_tokens": 2411,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "name": null,
+    "tool_call_id": null,
+    "status": null
+   },
+   {
+    "kind": "tool",
+    "content": "{\"score\": 46, \"matched_required\": [\"Python\", \"FastAPI\", \"React\", \"PostgreSQL\"], \"missing_required\": [\"TypeScript\", \"Docker\", \"AWS\"], \"matched_nice_to_have\": [], \"missing_nice_to_have\": [\"Kubernetes\", \"Redis\", \"CI/CD\", \"GraphQL\"]}",
+    "tool_calls": [],
+    "usage": null,
+    "name": "calculate_match_score",
+    "tool_call_id": "toolu_01AyxwRTRTB5F9sSiHwWtHVT",
+    "status": "success"
+   },
+   {
+    "kind": "ai",
+    "content": "# Match score: 46/100\n\nThe score comes almost entirely from required skills. You cover 4 of 7 required skills, which is about 46 of the 80 points. You cover none of the nice-to-haves, so you get 0 of the 20 points there.\n\n## What matches\n- **Python and FastAPI:** You use these in your day job at Acme Corp, not only in side projects.\n- **PostgreSQL:** You've done schema design, which is stronger than just writing queries.\n- **React:** You've used it at Beta Labs and in your expense tracker, so you have full-stack evidence.\n\n## Missing required skills\n1. **TypeScript:** This is your easiest gap to close. You already know JavaScript and React, so you could convert your expense tracker's frontend to TypeScript.\n2. **Docker:** This is probably the most important gap. Containerize that same FastAPI + React + Postgres app with a `Dockerfile` and `docker-compose.yml`.\n3. **AWS:** Deploy the containerized app. A reasonable path is EC2 or ECS for the API, RDS for Postgres, and S3 for the frontend. Learn IAM basics along the way.\n\n## Missing nice-to-haves\nKubernetes, Redis, CI/CD, and GraphQL.\n- **CI/CD:** Do this first. Add a GitHub Actions pipeline that runs your pytest suite and builds the Docker image. It's quick, and your Git and pytest experience already covers most of it.\n- **Redis:** Add caching or rate limiting to your FastAPI app.\n- **Kubernetes and GraphQL:** Skip these for now. They're lower priority than the required gaps.\n\n## What to do\n- **Apply now.** The role is mid-level, and your core stack (Python, FastAPI, Postgres, React) matches. The missing items are tooling that you can learn quickly. A score of 46 undersells how close you are.\n- **Build one project to close the gaps.** Dockerize the expense tracker, move the frontend to TypeScript, deploy it on AWS, and add a GitHub Actions pipeline. That one project covers TypeScript, Docker, AWS, and CI/CD, and it would raise your score to about 80+.\n- **Update your resume.** Add the deployed project with a live link. Also list Docker or AWS if you've used them at Acme but left them off. If you have, your real match is higher than 46.\n\nHave you used Docker, AWS, or TypeScript at Acme without listing them? If you have, tell me and I'll re-score you.",
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 2533,
+     "output_tokens": 920,
+     "total_tokens": 3453,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 85
+     }
+    },
+    "name": null,
+    "tool_call_id": null,
+    "status": null
+   }
+  ]
+ },
+ "followup": {
+  "message": "What should I learn first?",
+  "reply": "**Learn Docker first.**\n\n1. **Docker (about 1 week).**\n   - It's a required skill, and AWS deployment and CI/CD both build on it, so it unlocks the rest.\n   - Write a `Dockerfile` for your FastAPI app and a `docker-compose.yml` that runs FastAPI, Postgres, and the React frontend together.\n   - Learn images vs. containers, volumes, environment variables, and multi-stage builds.\n\n2. **AWS (2-3 weeks).**\n   - It's the biggest gap and the one interviewers will probe hardest, so start it right after Docker.\n   - Deploy your containerized app: push the image to ECR, run it on ECS or EC2, use RDS for Postgres, and host the frontend on S3.\n   - Learn IAM basics and security groups. Mid-level interviews often ask about these.\n\n3. **TypeScript (1-2 weeks).**\n   - It's the easiest gap, since you already know JavaScript and React.\n   - Convert your expense tracker's frontend file by file. Focus on typing props, API responses, and hooks.\n   - You can do this alongside the AWS work when you want a break from infrastructure.\n\n4. **CI/CD with GitHub Actions (2-3 days).**\n   - It's a nice-to-have, but it's cheap. Run pytest and build your Docker image on every push, then optionally deploy to AWS.\n   - It also gives you a good talking point about automated testing, which you already do with pytest.\n\nSkip Kubernetes and GraphQL until the required skills are done. Redis is a good small addition after that.\n\n**Don't wait to finish before applying.** Start applying once Docker is done and AWS is in progress. You can truthfully say \"currently deploying to AWS\" on your resume and in interviews.",
+  "thread_id": "46e6e45a-17ed-401e-bb81-25f7be68666b",
+  "tool_calls": [],
+  "history_count": 9,
+  "duration_ms": 6949,
+  "trace": [
+   {
+    "kind": "ai",
+    "content": "**Learn Docker first.**\n\n1. **Docker (about 1 week).**\n   - It's a required skill, and AWS deployment and CI/CD both build on it, so it unlocks the rest.\n   - Write a `Dockerfile` for your FastAPI app and a `docker-compose.yml` that runs FastAPI, Postgres, and the React frontend together.\n   - Learn images vs. containers, volumes, environment variables, and multi-stage builds.\n\n2. **AWS (2-3 weeks).**\n   - It's the biggest gap and the one interviewers will probe hardest, so start it right after Docker.\n   - Deploy your containerized app: push the image to ECR, run it on ECS or EC2, use RDS for Postgres, and host the frontend on S3.\n   - Learn IAM basics and security groups. Mid-level interviews often ask about these.\n\n3. **TypeScript (1-2 weeks).**\n   - It's the easiest gap, since you already know JavaScript and React.\n   - Convert your expense tracker's frontend file by file. Focus on typing props, API responses, and hooks.\n   - You can do this alongside the AWS work when you want a break from infrastructure.\n\n4. **CI/CD with GitHub Actions (2-3 days).**\n   - It's a nice-to-have, but it's cheap. Run pytest and build your Docker image on every push, then optionally deploy to AWS.\n   - It also gives you a good talking point about automated testing, which you already do with pytest.\n\nSkip Kubernetes and GraphQL until the required skills are done. Redis is a good small addition after that.\n\n**Don't wait to finish before applying.** Start applying once Docker is done and AWS is in progress. You can truthfully say \"currently deploying to AWS\" on your resume and in interviews.",
+    "tool_calls": [],
+    "usage": {
+     "input_tokens": 3464,
+     "output_tokens": 761,
+     "total_tokens": 4225,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 170
+     }
+    },
+    "name": null,
+    "tool_call_id": null,
+    "status": null
+   }
+  ]
+ }
+}
