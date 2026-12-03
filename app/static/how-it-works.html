@@ -171,7 +171,7 @@
 <main>
   <nav>
     <a href="/">← Back to the test console</a>
-    <span style="color:var(--muted)">Career Agent · Stage 1</span>
+    <span style="color:var(--muted)">Career Agent · Stages 1–5</span>
   </nav>
 
   <h1>How the Career Agent works</h1>
@@ -179,13 +179,13 @@
   <p><a href="#workflow">Jump to the animated request flow ↓</a></p>
 
   <h2>The idea in one picture</h2>
-  <p>Think of the agent as a small office with a manager and three helpers.</p>
+  <p>Think of the agent as a small office with a manager and a team of helpers.</p>
   <div class="cast">
     <div class="card"><span class="tag t-claude">Claude</span><p><strong>The manager.</strong> Reads your message and decides what to do next. It doesn't do the detailed work itself.</p></div>
-    <div class="card"><span class="tag t-py">Tools</span><p><strong>The helpers.</strong> Each has one job: read a resume, read a job post, or do the scoring math.</p></div>
+    <div class="card"><span class="tag t-py">Tools</span><p><strong>The helpers.</strong> Each has one job: read a resume, search it, find jobs, score a match, save an application, run a mock interview, plan your learning.</p></div>
     <div class="card"><span class="tag t-lc">LangChain</span><p><strong>The office.</strong> Passes notes between manager and helpers, and keeps a notebook of the conversation.</p></div>
   </div>
-  <p>A normal program follows a fixed recipe: step 1, then step 2, then step 3. An agent lets the manager choose the steps each time. Say "hi" and it calls no helpers. Send a resume and a job post and it calls all three. That choice is what makes it an agent.</p>
+  <p>A normal program follows a fixed recipe: step 1, then step 2, then step 3. An agent lets the manager choose the steps each time. Say "hi" and it calls no helpers. Ask how you match the best Python job and it chains four: search jobs, read your resume, read the job, score. That choice is what makes it an agent.</p>
 
   <h2>Which file does what</h2>
   <div class="card" style="padding:12px">
@@ -222,7 +222,7 @@
       <line class="wire" x1="390" y1="366" x2="294" y2="366" marker-end="url(#ah)"/>
 
       <g class="py"><rect x="90" y="410" width="260" height="56" rx="8" stroke-width="1"/>
-        <text class="n-title" x="220" y="431" text-anchor="middle">InMemorySaver</text>
+        <text class="n-title" x="220" y="431" text-anchor="middle">SqliteSaver</text>
         <text class="n-sub" x="220" y="451" text-anchor="middle">History per thread_id</text></g>
 
       <path class="wire" d="M490 382 L490 512"/>
@@ -307,29 +307,46 @@
     <div class="card"><h3>2. Tool</h3><p>An ordinary Python function with <code>@tool</code> on top. LangChain turns its name, arguments and docstring into a menu item Claude can read, so the docstring is how Claude knows when to use it. See <code>app/tools/</code>.</p></div>
     <div class="card"><h3>3. Agent</h3><p>LLM plus tools plus a loop: Claude asks for a tool, LangChain runs it and hands back the result, and Claude decides again, until it writes a reply with no tool request. <code>create_agent()</code> in <code>career_agent.py</code> builds that loop in one line.</p></div>
     <div class="card"><h3>4. Chain vs agent</h3><p>A chain is a fixed pipeline that does the same steps every time. An agent picks its steps each time. Your "hi" test proves it's an agent: same code, zero tools called.</p></div>
-    <div class="card"><h3>5. Memory</h3><p>Claude forgets everything between requests. <code>InMemorySaver</code> stores each conversation under a <code>thread_id</code> and replays it every turn. It's lost when the server restarts; Stage 3 moves it to a database. To keep long threads cheap, old tool results are cleared from what's sent to Claude, and once a thread passes a token limit its older messages are replaced by a summary (<code>_context_middleware()</code> in <code>career_agent.py</code>).</p></div>
+    <div class="card"><h3>5. Memory</h3><p>Claude forgets everything between requests. A checkpointer (<code>SqliteSaver</code>, in <code>data/checkpoints.db</code>) stores each conversation under a <code>thread_id</code> and replays it every turn, so it survives restarts. That's short-term memory. Long-term memory lives in ordinary database tables: your interview scores and learning plans are there for every future conversation. To keep long threads cheap, old tool results are cleared from what's sent to Claude, and once a thread passes a token limit its older messages are replaced by a summary (<code>_middleware()</code> in <code>career_agent.py</code>).</p></div>
   </div>
   <p>Two other things to notice. <strong>Structured output</strong> (<code>llm_service.extract</code>) makes Claude fill in a fixed form such as <code>ResumeProfile</code> instead of writing free text, so tool results are reliable enough to pass to the next tool. And <strong>not every tool needs AI</strong>: <code>calculate_match_score</code> is plain math on purpose, so the score is the same every time. Let the LLM decide and explain, and let ordinary code do anything that must be exact.</p>
+
+  <h2>What stages 2–5 added</h2>
+  <div class="concepts">
+    <div class="card"><h3>RAG over your resume (Stage 2)</h3><p>An uploaded PDF is turned into text (PyMuPDF), split into overlapping chunks, and each chunk becomes a vector from a small embedding model running on your machine (FastEmbed). Chroma stores the vectors. <code>search_resume</code> embeds a question the same way and returns the closest chunks, so Claude can quote your resume without re-reading all of it.</p></div>
+    <div class="card"><h3>Users, data and runtime context (Stage 3)</h3><p>Users sign in with a token; resumes, conversations, applications and interview scores are stored per user in SQLite. Tools get the user and resume through LangChain's runtime context (<code>ToolRuntime[CareerContext]</code>), which Claude can't see or change, so it can't reach another user's data by inventing an id.</p></div>
+    <div class="card"><h3>Mock interviews (Stage 4)</h3><p>Claude writes questions aimed at your gaps, asks one at a time, scores each answer with <code>evaluate_answer</code> and stores it. <code>get_interview_progress</code> reads those scores back in any later conversation.</p></div>
+    <div class="card"><h3>Human in the loop (Stage 5)</h3><p><code>HumanInTheLoopMiddleware</code> pauses the agent before <code>save_application</code>. The paused run is checkpointed, and <code>POST /chat/approve</code> resumes it, or tells Claude it was rejected. Retry middleware re-runs flaky Claude calls with backoff; the save is never retried, so it can't happen twice.</p></div>
+    <div class="card"><h3>Agent vs workflow (Stage 5)</h3><p>The chat agent lets Claude choose its steps. The prepare-application workflow (<code>app/workflows/</code>) fixes them in a LangGraph graph instead, which is better when the process is known in advance:</p>
+<pre>load_inputs ─┬─ analyze_resume ─┬─ score ─┬─(score &lt; 60)─ learning_plan ─┐
+             └─ analyze_job ────┘         └───────────────────────────────┴─ interview_prep
+                                                                              │
+                          END ─(rejected)─ approval (waits for a person) ─────┘
+                           └──(approved)── save_application ─ END</pre>
+<p>The two analyses run in parallel; Claude-calling nodes retry; every step is checkpointed; <code>interrupt()</code> waits for your decision. Try it with <strong>Prepare application</strong> in the test console.</p></div>
+  </div>
 
   <h2>The files, one line each</h2>
   <div class="card tablewrap">
     <table>
       <thead><tr><th>File</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>app/main.py</code></td><td>Creates the FastAPI app and serves these two pages.</td></tr>
-        <tr><td><code>app/api/routes.py</code></td><td><code>POST /chat</code> and <code>GET /health</code>. Makes a <code>thread_id</code> if you didn't send one.</td></tr>
-        <tr><td><code>app/agents/career_agent.py</code></td><td>The system prompt, <code>create_agent()</code>, memory, and <code>run_agent()</code>, which returns the reply and the tools used.</td></tr>
-        <tr><td><code>app/tools/resume_tools.py</code></td><td><code>analyze_resume</code>: resume text → structured profile.</td></tr>
-        <tr><td><code>app/tools/job_tools.py</code></td><td><code>analyze_job_description</code> and <code>calculate_match_score</code>.</td></tr>
-        <tr><td><code>app/services/llm_service.py</code></td><td>Builds the Claude model and the <code>extract()</code> helper for structured output.</td></tr>
-        <tr><td><code>app/schemas/request.py</code></td><td>Pydantic shapes for API requests and responses and for tool results.</td></tr>
-        <tr><td><code>app/config.py</code></td><td>Reads <code>ANTHROPIC_API_KEY</code> and <code>MODEL_NAME</code> from <code>.env</code>.</td></tr>
+        <tr><td><code>app/main.py</code></td><td>Creates the FastAPI app, the database tables, and serves these pages.</td></tr>
+        <tr><td><code>app/api/routes.py</code></td><td>Every endpoint: users, resumes, jobs, applications, chat (plain, streaming, approve) and workflows.</td></tr>
+        <tr><td><code>app/agents/career_agent.py</code></td><td>The system prompt, the 12 tools, middleware (context limits, approval, retries), <code>run_agent()</code> and <code>stream_agent()</code>.</td></tr>
+        <tr><td><code>app/agents/context.py</code></td><td><code>CareerContext</code>: the user and resume each tool runs for.</td></tr>
+        <tr><td><code>app/tools/</code></td><td>The tools: resume (analyse, search), jobs (search, details, analyse, score), applications (save, list), interview (questions, evaluate, plan, progress).</td></tr>
+        <tr><td><code>app/workflows/prepare_application.py</code></td><td>The LangGraph workflow with parallel steps, a branch, retries and an approval pause.</td></tr>
+        <tr><td><code>app/services/</code></td><td>Claude calls (<code>analysis_service</code>, <code>llm_service</code>), PDF handling, embeddings + Chroma, job provider, auth.</td></tr>
+        <tr><td><code>app/database/</code></td><td>SQLAlchemy models: users, resumes, threads, applications, interview answers, learning plans.</td></tr>
+        <tr><td><code>app/schemas/request.py</code></td><td>Pydantic shapes for API requests and responses and for every structured output.</td></tr>
+        <tr><td><code>app/config.py</code></td><td>All settings, read from <code>.env</code>.</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>Try it yourself</h2>
-  <p>Open the <a href="/">test console</a> and send a job post on its own with "what does this job need?". Claude should call only <code>analyze_job_description</code>. Then ask "how would I score?" without a resume. The system prompt tells it to ask you for the missing piece instead of guessing.</p>
+  <p>Open the <a href="/">test console</a> and upload a PDF resume, then ask "did I ever use PostgreSQL?". Claude should call only <code>search_resume</code>. Then ask it to save a job and watch it stop for your approval, and use the live mode above to see exactly what happened.</p>
 </main>
 
 <script src="/static/workflow.js"></script>

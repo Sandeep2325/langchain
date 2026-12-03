@@ -6,22 +6,52 @@
   const LANES = [
     { id: "browser", name: "Browser",    sub: "index.html",       tone: "app" },
     { id: "api",     name: "FastAPI",    sub: "api/routes.py",    tone: "app" },
-    { id: "memory",  name: "Memory",     sub: "InMemorySaver",    tone: "py" },
+    { id: "memory",  name: "Memory",     sub: "SqliteSaver",      tone: "py" },
     { id: "agent",   name: "Agent loop", sub: "create_agent()",   tone: "lc" },
     { id: "tools",   name: "Tools",      sub: "app/tools/",       tone: "py" },
     { id: "claude",  name: "Claude API", sub: "api.anthropic.com", tone: "claude" },
   ];
   const LANE_X = Object.fromEntries(LANES.map((l, i) => [l.id, 60 + i * 120]));
   const TONE = Object.fromEntries(LANES.map((l) => [l.id, l.tone]));
+  // Tools that make their own Claude call (structured output) via analysis_service.
   const LLM_TOOLS = {
-    analyze_resume: { schema: "ResumeProfile", file: "tools/resume_tools.py",
+    analyze_resume: { schema: "ResumeProfile", fn: "analyze_resume_text",
       prompt: "Extract the candidate profile from this resume. Only include facts stated in the text. <resume>…</resume>" },
-    analyze_job_description: { schema: "JobRequirements", file: "tools/job_tools.py",
+    analyze_job_description: { schema: "JobRequirements", fn: "analyze_job_text",
       prompt: "Extract the requirements from this job description. Separate must-have skills from preferred/bonus ones. <job_description>…</job_description>" },
+    generate_questions: { schema: "InterviewQuestions", fn: "generate_interview_questions",
+      prompt: "Write N interview questions for a <role> candidate… Prioritise these skills, which may be gaps… <job_description>…</job_description>" },
+    evaluate_answer: { schema: "AnswerEvaluation", fn: "evaluate_interview_answer",
+      prompt: "You are a fair but demanding technical interviewer. Score the candidate's answer… <question>…</question><answer>…</answer>" },
+    create_learning_plan: { schema: "LearningPlanOut", fn: "build_learning_plan",
+      prompt: "Create a N-week learning plan, H hours per week, to prepare for a <role> role. Skills to learn…" },
   };
-  const TOOL_FILE = { calculate_match_score: "tools/job_tools.py", ...Object.fromEntries(Object.entries(LLM_TOOLS).map(([k, v]) => [k, v.file])) };
-  const TOOL_SRC = { analyze_resume: "app/tools/resume_tools.py", analyze_job_description: "app/tools/job_tools.py", calculate_match_score: "app/tools/job_tools.py" };
-  const TOOL_NAMES = ["analyze_resume", "analyze_job_description", "calculate_match_score"];
+  const TOOL_SRC = {
+    analyze_resume: "app/tools/resume_tools.py", search_resume: "app/tools/resume_tools.py",
+    search_jobs: "app/tools/job_tools.py", get_job_details: "app/tools/job_tools.py",
+    analyze_job_description: "app/tools/job_tools.py", calculate_match_score: "app/tools/job_tools.py",
+    save_application: "app/tools/application_tools.py", list_applications: "app/tools/application_tools.py",
+    generate_questions: "app/tools/interview_tools.py", evaluate_answer: "app/tools/interview_tools.py",
+    create_learning_plan: "app/tools/interview_tools.py", get_interview_progress: "app/tools/interview_tools.py",
+  };
+  const TOOL_FILE = Object.fromEntries(Object.entries(TOOL_SRC).map(([k, v]) => [k, v.replace("app/", "")]));
+  const TOOL_NAMES = Object.keys(TOOL_SRC);
+  // What tools that don't call Claude actually do, and the code that does it.
+  const PLAIN_TOOLS = {
+    calculate_match_score: { text: "This tool is plain Python: set overlap, with required skills worth 80 points and nice-to-haves worth 20. It's deterministic, so the score is the same every time.",
+      code: [{ file: "app/tools/job_tools.py", anchor: "def score_match(", focus: ["req_part =", "nice_part =", '"score":'] }] },
+    search_resume: { text: "Retrieval, the R in RAG: the question is embedded by a local model (no Claude call), and Chroma returns the resume chunks closest in meaning.",
+      code: [{ file: "app/services/vector_service.py", anchor: "def search_resume(", focus: ["similarity_search_with_relevance_scores("] },
+             { file: "app/services/vector_service.py", anchor: "def embed_query(", focus: ["query_embed("] }] },
+    search_jobs: { text: "Searches the job provider. Right now that's the bundled sample listings, ranked by how many words match the title and skills.",
+      code: [{ file: "app/services/job_service.py", anchor: "def search(self, query", focus: ["score = "] }] },
+    get_job_details: { text: "Looks one job up by id from the provider.", code: [{ file: "app/services/job_service.py", anchor: "def get(self, job_id", focus: [] }] },
+    save_application: { text: "Writes a row to the applications table in SQLite. It only ran because a person approved it.",
+      code: [{ file: "app/tools/application_tools.py", anchor: "def save_application(", focus: ["Application(", "db.add("] }] },
+    list_applications: { text: "Reads this user's rows from the applications table in SQLite.", code: [{ file: "app/tools/application_tools.py", anchor: "def list_applications(", focus: ["select(Application)"] }] },
+    get_interview_progress: { text: "Long-term memory: reads every past mock-interview score from SQLite, across all conversations, and averages them by skill.",
+      code: [{ file: "app/tools/interview_tools.py", anchor: "def get_interview_progress(", focus: ["select(InterviewAnswer)", "weakest_skills"] }] },
+  };
   const MODEL = "claude-sonnet-5-5";
 
   const HEAD = 70, ROW = 46, W = 720;
@@ -47,20 +77,21 @@
       title: "You click Send",
       text: "The page sends your message to the backend as JSON. The thread_id is your conversation's ticket number: send the same one again and the agent remembers the earlier messages.",
       payload: { method: "POST", url: "/chat", body: { message: clip(run.message, 140), thread_id: run.thread_id || null } },
-      code: [{ file: "app/static/index.html", anchor: "async function sendMessage(text)", focus: ['fetch("/chat"', "body: JSON.stringify"] }] });
+      code: [{ file: "app/static/index.html", anchor: "async function sendMessage(text)", focus: ['api("/chat/stream"', "json: { message"] }] });
 
     add({ from: "api", to: "agent", label: "run_agent()", kind: "Python call",
       where: "api/routes.py → chat()",
       title: "FastAPI hands the message to the agent",
       text: "The /chat route checks the API key, creates a thread_id if there isn't one, starts a timer and calls run_agent() in a worker thread so the server stays responsive.",
       payload: `run_agent(\n  message="${clip(run.message, 60)}",\n  thread_id="${tid}"\n)`,
-      code: [{ file: "app/api/routes.py", anchor: "@router.post(\"/chat\"", focus: ["thread_id = req.thread_id", "run_in_threadpool(run_agent"] }] });
+      code: [{ file: "app/api/routes.py", anchor: "@router.post(\"/chat\"", focus: ["_chat_setup(", "pending_approvals(", "run_in_threadpool(run_agent"] },
+             { file: "app/api/routes.py", anchor: "def _own_thread(", focus: ["user_id != user"] }] });
 
     add({ from: "agent", to: "memory", label: "load thread", kind: "Python call",
       where: "agents/career_agent.py → agent.invoke(config={thread_id})",
       title: "The agent opens the conversation's notebook",
-      text: "LangGraph's checkpointer looks up everything saved under this thread_id. That's how the agent remembers earlier turns, since Claude itself remembers nothing between requests.",
-      payload: { checkpointer: "InMemorySaver", lookup: { thread_id: tid } },
+      text: "LangGraph's checkpointer looks up everything saved under this thread_id in data/checkpoints.db. That's how the agent remembers earlier turns, even after a restart, since Claude itself remembers nothing between requests.",
+      payload: { checkpointer: "SqliteSaver", lookup: { thread_id: tid } },
       code: [{ file: "app/agents/career_agent.py", anchor: "def run_agent(", focus: ["config = {", "get_state(config)", "agent.invoke("] }] });
 
     add({ from: "memory", to: "agent", label: h ? `${h} earlier msgs` : "empty", kind: "Python return",
@@ -69,8 +100,8 @@
       text: h ? "These earlier messages (your past questions, tool calls, tool results and replies) get sent to Claude along with your new message."
               : "Nothing saved yet, so Claude will only see the system prompt and your new message.",
       payload: { messages_in_memory: h, plus_new_message: 1 },
-      code: [{ file: "app/agents/career_agent.py", anchor: "_checkpointer = InMemorySaver()", before: 2, focus: ["InMemorySaver()"] },
-             { file: "app/agents/career_agent.py", anchor: "def get_agent():", focus: ["checkpointer=_checkpointer"] }],
+      code: [{ file: "app/agents/career_agent.py", anchor: "def get_checkpointer()", focus: ["SqliteSaver(", "sqlite3.connect("] },
+             { file: "app/agents/career_agent.py", anchor: "def get_agent():", focus: ["checkpointer=get_checkpointer()"] }],
       lib: "Loading the history happens inside LangGraph. Your code only chooses where it's stored: the checkpointer passed to create_agent()." });
 
     let ctx = h + 1;
@@ -115,7 +146,7 @@
             payload: { stop_reason: "tool_use",
               content: e.tool_calls.map((tc) => ({ type: "tool_use", id: `${tc.id.slice(0, 12)}…`, name: tc.name, input: clipDeep(tc.args, 70) })),
               usage: tokens(e.usage) },
-            code: [...new Set(e.tool_calls.map((t) => t.name))].map((nm) => ({ file: TOOL_SRC[nm], anchor: `def ${nm}(`, focus: ['"""'] })),
+            code: [...new Set(e.tool_calls.map((t) => t.name))].filter((nm) => TOOL_SRC[nm]).map((nm) => ({ file: TOOL_SRC[nm], anchor: `def ${nm}(`, focus: ['"""'] })),
             lib: "Claude chose these tools by reading each tool's name, arguments and docstring (highlighted). The docstring works as the tool's instructions." });
         } else {
           add({ from: "claude", to: "agent", label: "text reply", kind: "HTTP response",
@@ -136,7 +167,7 @@
           text: "LangChain's tool node finds the Python function by name and calls it with the arguments Claude chose."
             + (batchSize > 1 ? ` The ${batchSize} tools Claude asked for together run in parallel.` : ""),
           payload: `${e.name}(\n${Object.entries(clipDeep(tc.args, 70)).map(([k, v]) => `  ${k}=${JSON.stringify(v)}`).join(",\n")}\n)`,
-          code: [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: [`def ${e.name}(`] }],
+          code: TOOL_SRC[e.name] ? [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: [`def ${e.name}(`, "runtime.context"] }] : [],
           lib: "LangGraph's ToolNode looks up the function by the name Claude gave and calls it with Claude's arguments." });
 
         if (llm) {
@@ -146,7 +177,8 @@
             text: `This tool asks Claude to fill in a fixed form (${llm.schema}) instead of writing free text. That's structured output: the answer has to match the schema.`,
             payload: { method: "POST", url: "https://api.anthropic.com/v1/messages",
               body: { model: MODEL, messages: [{ role: "user", content: llm.prompt }], output_format: { type: "json_schema", schema: llm.schema } } },
-            code: [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: ["extract("] },
+            code: [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: [`${llm.fn}(`] },
+                   { file: "app/services/analysis_service.py", anchor: `def ${llm.fn}(`, focus: ["extract("] },
                    { file: "app/services/llm_service.py", anchor: "def extract(", focus: ["with_structured_output("] }] });
           add({ from: "claude", to: "tools", label: llm.schema, kind: "HTTP response",
             where: "Pydantic validates it",
@@ -161,14 +193,25 @@
           where: "ToolMessage",
           title: llm ? `${e.name} returns its result` : `${e.name} returns, with no Claude call`,
           text: llm ? "The result is wrapped in a ToolMessage and added to the conversation, ready for Claude's next decision."
-                    : "This tool is plain Python: set overlap, with required skills worth 80 points and nice-to-haves worth 20. It's deterministic, so the score is the same every time.",
+                    : (PLAIN_TOOLS[e.name]?.text || "This tool runs plain Python, with no Claude call."),
           payload: clipDeep(parse(e.content), 80),
           code: llm ? [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: ["return "] }]
-                    : [{ file: "app/tools/job_tools.py", anchor: "def score_match(", focus: ["req_part =", "nice_part =", '"score":'] }] });
+                    : (PLAIN_TOOLS[e.name]?.code || [{ file: TOOL_SRC[e.name], anchor: `def ${e.name}(`, focus: ["return "] }]) });
         ctx += 1;
       }
     }
 
+    if ((run.pending_approval || []).length) {
+      const pa = run.pending_approval;
+      add({ from: "agent", to: "memory", label: "interrupt: approval", kind: "Python call",
+        where: "HumanInTheLoopMiddleware → LangGraph interrupt()",
+        title: "The agent pauses for a person's approval",
+        text: `Claude asked for ${pa.map((p) => p.name).join(", ")}, which needs approval. The run stops before the tool executes and the paused state is checkpointed. Nothing is saved until you approve; POST /chat/approve resumes from exactly this point, even from another request or hours later.`,
+        payload: { pending_approval: pa.map((p) => ({ name: p.name, args: clipDeep(p.args, 70) })) },
+        code: [{ file: "app/agents/career_agent.py", anchor: "APPROVAL_REQUIRED = ", focus: ["save_application"] },
+               { file: "app/agents/career_agent.py", anchor: "def _middleware()", focus: ["HumanInTheLoopMiddleware("] },
+               { file: "app/api/routes.py", anchor: '@router.post("/chat/approve"', focus: ["decisions = ", "run_agent, None"] }] });
+    }
     const saved = (run.trace || []).length + 1;
     const after = run.history_after ?? h + saved;
     const summarized = after < h + saved;
@@ -180,7 +223,7 @@
         : `Your message plus the ${saved - 1} messages from this turn are stored under the thread_id. The next message on this thread will start with ${after} messages of history.`,
       payload: { thread_id: tid, messages_before: h, messages_added: saved, messages_after: after, summarized },
       code: summarized
-        ? [{ file: "app/agents/career_agent.py", anchor: "def _context_middleware()", focus: ["SummarizationMiddleware(", "trigger=(", "keep=("] },
+        ? [{ file: "app/agents/career_agent.py", anchor: "def _middleware()", focus: ["SummarizationMiddleware(", "trigger=(", "keep=("] },
            { file: "app/config.py", anchor: "# Context management", after: 12, focus: ["summarize_at_tokens", "keep_recent_messages"] }]
         : [{ file: "app/agents/career_agent.py", anchor: "def run_agent(", focus: ["agent.invoke("] }],
       lib: summarized
@@ -192,7 +235,7 @@
       title: "run_agent returns the result",
       text: "It picks the final reply out of the conversation and lists the tools used and the full trace. That trace is what drives this animation.",
       payload: { reply: clip(run.reply, 120), tool_calls: (run.tool_calls || []).map((t) => t.name), history_count: h, trace: `[${(run.trace || []).length} events]` },
-      code: [{ file: "app/agents/career_agent.py", anchor: "def run_agent(", focus: ["last_human =", "turn = messages", "return {"] },
+      code: [{ file: "app/agents/career_agent.py", anchor: "def _result(", focus: ["humans = ", "turn = messages", "return {"] },
              { file: "app/agents/career_agent.py", anchor: "def _trace(", focus: [] }] });
 
     add({ from: "api", to: "browser", label: "200 OK", kind: "HTTP response",
@@ -203,7 +246,7 @@
         body: { reply: clip(run.reply, 120), thread_id: run.thread_id, tool_calls: (run.tool_calls || []).map((t) => t.name), trace: `[${(run.trace || []).length} events]` } },
       code: [{ file: "app/api/routes.py", anchor: "@router.post(\"/chat\"", focus: ["return ChatResponse(", "duration_ms="] },
              { file: "app/schemas/request.py", anchor: "class ChatResponse(", focus: [] },
-             { file: "app/static/index.html", anchor: "async function sendMessage(text)", focus: ["await r.json()", "addTools(", 'add("msg bot"'] }] });
+             { file: "app/static/index.html", anchor: "async function sendMessage(text)", focus: ['ev.type === "token"', 'ev.type === "done"', "approvalCard("] }] });
 
     return steps;
   }
@@ -428,6 +471,18 @@
   }
   document.querySelectorAll("[data-scen]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.scen)));
 
+  // Live mode signs in the same way the test console does, sharing its token, so
+  // it can see the resume you uploaded there.
+  async function liveToken() {
+    let t = null;
+    try { t = localStorage.getItem("career_token"); } catch {}
+    if (t && (await fetch("/me", { headers: { Authorization: `Bearer ${t}` } })).ok) return t;
+    const d = await (await fetch("/users", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Guest" }) })).json();
+    try { localStorage.setItem("career_token", d.token); } catch {}
+    return d.token;
+  }
+
   $("wf-live-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const message = $("wf-input").value.trim();
@@ -436,7 +491,8 @@
     err.textContent = "";
     const btn = $("wf-send"); btn.disabled = true; btn.textContent = "Agent is working…";
     try {
-      const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      const r = await fetch("/chat", { method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await liveToken()}` },
         body: JSON.stringify({ message, thread_id: $("wf-keep").checked ? liveThread : null }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : `HTTP ${r.status}`);
